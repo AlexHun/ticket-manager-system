@@ -152,7 +152,7 @@ function filed(category: TicketCategory, report?: ModelUsage): ModelAnswer {
 
 /**
  * What one classification costs when it reports 4,000 fresh input tokens at
- * $0.05/Mtok: $0.0002, the figure the old seam handed back as a constant.
+ * $0.10/Mtok: $0.0004.
  */
 const CLASSIFY_USAGE = usage({ inputTokens: 4_000, outputTokens: 0 });
 
@@ -405,7 +405,7 @@ describe("a failure the auto-reply decided", () => {
 
 describe("cost", () => {
   test("is priced off the usage the call reported", async () => {
-    // 1,000 fresh input tokens at $0.05/Mtok plus 500 output at $0.40/Mtok.
+    // 1,000 fresh input tokens at $0.10/Mtok plus 500 output at $0.50/Mtok.
     scriptModel(
       "auto-reply",
       costing(
@@ -416,7 +416,7 @@ describe("cost", () => {
 
     const result = await answerCase(CORPUS, autoReplyCaseById("off-corpus")!);
 
-    expect(result.usd).toBeCloseTo((1_000 * 0.05 + 500 * 0.4) / 1_000_000, 9);
+    expect(result.usd).toBeCloseTo((1_000 * 0.1 + 500 * 0.5) / 1_000_000, 9);
   });
 
   test("is counted on a decline as well as on a reply", async () => {
@@ -523,7 +523,7 @@ describe("runCase", () => {
 
     const outcome = await runCase(CORPUS, autoReplyCaseById("off-corpus")!);
 
-    expect(outcome.usd).toBeCloseTo((5 * 1_000 * 0.05) / 1_000_000, 9);
+    expect(outcome.usd).toBeCloseTo((5 * 1_000 * 0.1) / 1_000_000, 9);
   });
 
   test("never counts the first repeat as a cache hit", async () => {
@@ -593,7 +593,7 @@ describe("runCase", () => {
 
     expect(replyCalls()).toBe(0);
     expect(outcome.matches).toBe(5);
-    expect(outcome.usd).toBeCloseTo(0.001, 10);
+    expect(outcome.usd).toBeCloseTo(0.002, 10);
   });
 
   test("a case the classifier cannot be scored on costs nothing at all", async () => {
@@ -806,7 +806,7 @@ describe("the classifier", () => {
 
     const verdict = await answerCase(CORPUS, autoReplyCaseById("off-corpus")!);
 
-    expect(verdict.usd).toBeCloseTo(0.0002, 10);
+    expect(verdict.usd).toBeCloseTo(0.0004, 10);
   });
 
   test("and the auto-reply each get their own answer from the one model", async () => {

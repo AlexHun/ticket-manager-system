@@ -46,7 +46,7 @@ import {
  *     message (no cache-breakpoint provider option is set by either feature,
  *     so the SDK never wraps it in the array form it uses when one is) — and
  *     that message's `role` is `"developer"`, not `"system"`, because
- *     `gpt-5-nano` is a reasoning model and the Responses API maps a system
+ *     `gpt-6-luna` is a reasoning model and the Responses API maps a system
  *     prompt to the `developer` role for those. This one was not found by
  *     reading the source ahead of time; it showed up as every auto-reply
  *     declining with `notCovered` until a debug dump of a live request caught
@@ -79,8 +79,8 @@ function textOf(content: unknown): string {
 
 /**
  * `generateText`'s `system` prompt arrives here as `role: "developer"`, not
- * `role: "system"` — verified against a live request rather than assumed:
- * `gpt-5-nano` is a reasoning model, and the Responses API maps a system
+ * `role: "system"` — verified against a live request to `gpt-5-nano`, and
+ * `gpt-6-luna` is a reasoning model too: the Responses API maps a system
  * message to the `developer` role for those (`systemMessageMode` in
  * `@ai-sdk/openai/dist/index.js`, `case "developer"`, right beside the
  * `case "system"` branch a non-reasoning model would take). Accepting either
@@ -119,7 +119,7 @@ function respondWithMessage(res: ServerResponse, text: string): void {
   const payload = {
     id: "resp_stub_1",
     created_at: 0,
-    model: "gpt-5-nano",
+    model: "gpt-6-luna",
     output: [
       {
         type: "message",

@@ -56,7 +56,7 @@ import {
  * Changing it means re-checking `reasoningEffort` below: the accepted values are
  * per-model, not per-family.
  */
-const CLASSIFY_MODEL = "gpt-5-nano";
+const CLASSIFY_MODEL = "gpt-6-luna";
 
 /**
  * Ceiling on the response, in tokens.
@@ -301,11 +301,10 @@ export async function classifyTicket(
       abortSignal: signal,
       providerOptions: {
         openai: {
-          // "low", and **not** "minimal" — see the note on `polishDraft`, where
-          // the cheaper setting silently returned the input unedited with no
-          // failing status code to notice. Accepted values are per-model rather
-          // than per-family and the SDK types this as a bare string, so a wrong
-          // one compiles and comes back as a 400 `unsupported_value`.
+          // "low", and **not** "minimal": see the note on `polishDraft`. Accepted
+          // values are per-model rather than per-family and the SDK types this
+          // as a bare string, so a wrong one compiles and comes back as a 400
+          // `unsupported_value`.
           reasoningEffort: "low",
         },
       },

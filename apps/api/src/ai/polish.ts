@@ -43,12 +43,12 @@ import {
  * Changing this means re-checking `reasoningEffort` below: the accepted values
  * are per-model, not per-family.
  */
-const POLISH_MODEL = "gpt-5-nano";
+const POLISH_MODEL = "gpt-6-luna";
 
 /**
  * Ceiling on the response, in tokens.
  *
- * Generous on purpose. On a GPT-5 model this budget covers reasoning tokens *and*
+ * Generous on purpose. On a GPT-6 model this budget covers reasoning tokens *and*
  * the visible answer, so a tight number is not a saving — it is a request that
  * spends its whole allowance thinking and comes back with an empty string.
  * `reasoningEffort` below is the actual cost control; this is only a runaway
@@ -290,13 +290,13 @@ export async function polishDraft(
       abortSignal: signal,
       providerOptions: {
         openai: {
-          // "low", and **not** "minimal" — the cheaper setting silently breaks
-          // the feature. gpt-5-nano accepts "minimal" (no error, HTTP 200, ~1.6s,
-          // 54 output tokens) and returns the draft back **byte-for-byte
-          // unedited**, every time. It looks like a working endpoint and it
-          // polishes nothing. At "low" the same draft comes back properly
-          // rewritten for ~2-7s and a few hundred tokens, which is what this
-          // costs to actually work.
+          // "low", and **not** "minimal". gpt-6-luna does not list "minimal"
+          // among the efforts it accepts, so it is a 400 on every call. On
+          // gpt-5-nano, the model before it, "minimal" was worse: accepted
+          // (HTTP 200, ~1.6s, 54 output tokens), with the draft handed back
+          // **byte-for-byte unedited**, every time. At "low" that model
+          // rewrote the same draft properly in ~2-7s. "none", luna's floor,
+          // has not been measured here.
           //
           // Note the shape of that bug before trimming cost here again: a
           // rewrite endpoint that no-ops has no failing status code to notice.
@@ -305,7 +305,7 @@ export async function polishDraft(
           // Accepted values are also **per-model**, not per-family, and the SDK
           // types this as a bare `string` on the Responses API — a wrong one
           // compiles and comes back as a 400 `unsupported_value` on the wire
-          // (gpt-5.4-mini rejects "minimal" outright). Re-verify against the
+          // (gpt-5.4-mini rejected "minimal" the same way). Re-verify against the
           // real model whenever POLISH_MODEL changes.
           reasoningEffort: "low",
         },

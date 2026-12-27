@@ -91,7 +91,7 @@ export function openaiModel(_feature: AiFeature, modelId: string) {
 }
 
 /**
- * Published `gpt-5-nano` rates, in USD per million tokens.
+ * Published `gpt-6-luna` rates, in USD per million tokens.
  *
  * Here so the log line below can carry a number somebody can act on rather than
  * four token counts they have to price by hand at the moment they are trying to
@@ -101,9 +101,16 @@ export function openaiModel(_feature: AiFeature, modelId: string) {
  * being a constant and becomes a lookup.
  *
  * The cached rate is the reason the auto-reply puts the whole corpus in the
- * *system* prompt: a stable prefix costs a tenth of a fresh one.
+ * *system* prompt: a stable prefix costs a tenth of a fresh one. Writing a
+ * prefix to the cache costs 1.25 times a fresh token on this model, where
+ * `gpt-5-nano` charged nothing extra for it.
  */
-const USD_PER_MTOK = { input: 0.05, cachedInput: 0.005, output: 0.4 } as const;
+const USD_PER_MTOK = {
+  input: 0.1,
+  cachedInput: 0.01,
+  cacheWriteInput: 0.125,
+  output: 0.5,
+} as const;
 
 /**
  * What this app records about one call — its own flat shape, not the SDK's.
@@ -124,6 +131,7 @@ export interface AiUsage {
   totalTokens: number | undefined;
   reasoningTokens: number | undefined;
   cachedInputTokens: number | undefined;
+  cacheWriteInputTokens: number | undefined;
 }
 
 /**
@@ -150,6 +158,7 @@ export function toAiUsage(
     totalTokens: usage.totalTokens,
     reasoningTokens: usage.outputTokenDetails.reasoningTokens,
     cachedInputTokens: usage.inputTokenDetails.cacheReadTokens,
+    cacheWriteInputTokens: usage.inputTokenDetails.cacheWriteTokens,
   };
 }
 
@@ -179,15 +188,18 @@ export function usdFor(usage: AiUsage | undefined): number {
 
   const input = usage.inputTokens ?? 0;
   const cached = usage.cachedInputTokens ?? 0;
+  const written = usage.cacheWriteInputTokens ?? 0;
   const output = usage.outputTokens ?? 0;
 
-  // Cached tokens are a subset of the input count, not an addition to it, so
-  // charging both would double-count the cheap half.
-  const fresh = Math.max(input - cached, 0);
+  // Tokens read from the cache and tokens written to it are both subsets of the
+  // input count, not additions to it, so charging them on top of the whole
+  // count would bill them twice.
+  const fresh = Math.max(input - cached - written, 0);
 
   return (
     (fresh * USD_PER_MTOK.input +
       cached * USD_PER_MTOK.cachedInput +
+      written * USD_PER_MTOK.cacheWriteInput +
       output * USD_PER_MTOK.output) /
     1_000_000
   );

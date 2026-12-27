@@ -18,7 +18,7 @@
  *     expect(modelCalls("polish")[0].prompt).toContain("TR-99182");
  *
  * - **Answers are scripted per feature**, not per model id: all four features
- *   run on `gpt-5-nano`, so the id cannot tell their calls apart, and
+ *   run on `gpt-6-luna`, so the id cannot tell their calls apart, and
  *   `openaiModel` takes the feature for exactly this. A flow that classifies
  *   and then replies gets each feature's answer whatever order the calls land
  *   in.

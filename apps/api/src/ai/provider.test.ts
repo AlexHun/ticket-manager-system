@@ -65,14 +65,14 @@ const { realModel } = await import("../test/model");
  */
 describe("openaiModel", () => {
   test("the real one hands back OpenAI's model under the id it was asked for", () => {
-    const model = realModel("polish", "gpt-5-nano");
+    const model = realModel("polish", "gpt-6-luna");
 
-    expect(model.modelId).toBe("gpt-5-nano");
+    expect(model.modelId).toBe("gpt-6-luna");
     expect(model.provider).toStartWith("openai");
   });
 
   test("what a feature gets in this suite is the scripted fake", () => {
-    expect(openaiModel("polish", "gpt-5-nano").provider).toBe("scripted");
+    expect(openaiModel("polish", "gpt-6-luna").provider).toBe("scripted");
   });
 });
 
@@ -140,6 +140,7 @@ describe("usdFor", () => {
     const fresh = usdFor({
       inputTokens: 4_000,
       cachedInputTokens: 0,
+      cacheWriteInputTokens: 0,
       outputTokens: 0,
       totalTokens: 4_000,
       reasoningTokens: 0,
@@ -147,6 +148,7 @@ describe("usdFor", () => {
     const cached = usdFor({
       inputTokens: 4_000,
       cachedInputTokens: 4_000,
+      cacheWriteInputTokens: 0,
       outputTokens: 0,
       totalTokens: 4_000,
       reasoningTokens: 0,
@@ -156,10 +158,25 @@ describe("usdFor", () => {
   });
 
   test("prices the SDK's own shape, end to end", () => {
-    // 1_000 fresh + 3_000 cached + 500 output, at the published nano rates.
-    const expected = (1_000 * 0.05 + 3_000 * 0.005 + 500 * 0.4) / 1_000_000;
+    // 1_000 fresh + 3_000 cached + 500 output, at the published luna rates.
+    const expected = (1_000 * 0.1 + 3_000 * 0.01 + 500 * 0.5) / 1_000_000;
 
     expect(usdFor(mapped())).toBeCloseTo(expected, 12);
+  });
+
+  test("prices a cache write at its own rate, once", () => {
+    // 1_000 fresh + 3_000 written + 500 output. The written tokens are inside
+    // the 4_000 input count, so charging them as fresh too would bill them twice.
+    const usage = mapped({
+      inputTokenDetails: {
+        noCacheTokens: 1_000,
+        cacheReadTokens: 0,
+        cacheWriteTokens: 3_000,
+      },
+    });
+    const expected = (1_000 * 0.1 + 3_000 * 0.125 + 500 * 0.5) / 1_000_000;
+
+    expect(usdFor(usage)).toBeCloseTo(expected, 12);
   });
 });
 
@@ -234,7 +251,7 @@ describe("logUsage", () => {
   test("prints the cached and reasoning counts the SDK reported", () => {
     const log = spyOn(console, "log").mockImplementation(() => {});
     try {
-      logUsage("auto-reply", "gpt-5-nano", mapped());
+      logUsage("auto-reply", "gpt-6-luna", mapped());
 
       const line = String(log.mock.calls[0]?.[0]);
       expect(line).toContain("cached=3000");
