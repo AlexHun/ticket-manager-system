@@ -67,7 +67,8 @@ import {
 /**
  * Summarising a multi-turn thread is a harder job than copy-editing one, so this
  * is the constant to reach for first if summaries come back thin, generic, or
- * confidently wrong about who said what: `gpt-5-mini` is the next step up.
+ * confidently wrong about who said what: `gpt-6.1-terra` is the next step up,
+ * at ten times the price.
  *
  * It starts on the same model as `POLISH_MODEL` deliberately — one AI feature's
  * cost profile is a known quantity in this repo and two of them at the same tier
@@ -75,12 +76,12 @@ import {
  * abstract, and note the trap documented on `reasoningEffort` below: the
  * accepted values there are per-model, not per-family.
  */
-const SUMMARY_MODEL = "gpt-5-nano";
+const SUMMARY_MODEL = "gpt-6-luna";
 
 /**
  * Ceiling on the response, in tokens.
  *
- * Higher than the polish budget, for the reason spelled out there: on a GPT-5
+ * Higher than the polish budget, for the reason spelled out there: on a GPT-6
  * model this covers reasoning tokens *and* the visible answer. Reading twenty
  * messages costs more thinking than rewriting one paragraph, and a budget that
  * runs out mid-reason does not come back short — it comes back as no parseable
@@ -574,12 +575,11 @@ export async function summarizeTicket(
       abortSignal: signal,
       providerOptions: {
         openai: {
-          // "low", and **not** "minimal" — see the note on `polishDraft`, where
-          // the cheaper setting silently returned the input unedited with no
-          // failing status code to notice. Accepted values are per-model rather
-          // than per-family and the SDK types this as a bare string, so a wrong
-          // one compiles and comes back as a 400 `unsupported_value`. Re-verify
-          // against the real model whenever `SUMMARY_MODEL` changes.
+          // "low", and **not** "minimal": see the note on `polishDraft`. Accepted
+          // values are per-model rather than per-family and the SDK types this
+          // as a bare string, so a wrong one compiles and comes back as a 400
+          // `unsupported_value`. Re-verify against the real model whenever
+          // `SUMMARY_MODEL` changes.
           reasoningEffort: "low",
         },
       },

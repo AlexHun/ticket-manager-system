@@ -112,7 +112,7 @@ import { shapeReply } from "./reply-shape";
  * not the hard part of this feature; deciding *not* to is, and that is a
  * judgement the checks above make rather than the model.
  */
-const AUTO_REPLY_MODEL = "gpt-5-nano";
+const AUTO_REPLY_MODEL = "gpt-6-luna";
 
 /**
  * Ceiling on the response, in tokens.
@@ -490,8 +490,7 @@ export async function autoReply(
       timeout: TIMEOUT_MS,
       abortSignal: signal,
       providerOptions: {
-        // "low", and never "minimal" — the cheaper setting silently returned a
-        // polish's input unedited, with no failing status code to notice.
+        // "low", and never "minimal": see the note on `polishDraft`.
         openai: { reasoningEffort: "low" },
       },
       // No `temperature`: `openai(id)` resolves to the Responses API, which

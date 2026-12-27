@@ -53,7 +53,7 @@ export const WELCOME_OWNER = {
 
 /** The stack in one line (R5), as `tech-stack.md` records it. */
 export const WELCOME_STACK =
-  "TypeScript throughout: React, Vite and Tailwind with shadcn/ui in front; Express and Prisma on Bun, Postgres with pg-boss for jobs, Postmark for email and OpenAI's gpt-5-nano through the Vercel AI SDK behind it; all hosted on Railway.";
+  "TypeScript throughout: React, Vite and Tailwind with shadcn/ui in front; Express and Prisma on Bun, Postgres with pg-boss for jobs, Postmark for email and OpenAI's gpt-6-luna through the Vercel AI SDK behind it; all hosted on Railway.";
 
 /** The public repository the stack line links to (R5). */
 export const WELCOME_REPOSITORY = {

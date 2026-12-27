@@ -194,16 +194,16 @@ describe("polishDraft — what reaches the model", () => {
   test("asks for the reasoning effort that actually rewrites", async () => {
     await polishDraft(DRAFT, CONTEXT);
 
-    // Not "minimal". gpt-5-nano accepts it, answers 200, and hands the draft
-    // back byte-for-byte unedited — a polish endpoint that polishes nothing and
-    // has no failing status code to notice.
+    // Not "minimal". gpt-6-luna does not accept it, and gpt-5-nano answered 200
+    // and handed the draft back byte-for-byte unedited: a polish endpoint that
+    // polishes nothing and has no failing status code to notice.
     expect(lastCall().providerOptions?.openai?.reasoningEffort).toBe("low");
   });
 
   test("bounds the call someone is watching a spinner for", async () => {
     await polishDraft(DRAFT, CONTEXT);
 
-    // Generous on purpose: on a GPT-5 model this budget covers reasoning tokens
+    // Generous on purpose: on a GPT-6 model this budget covers reasoning tokens
     // as well as the answer, so a tight number buys an empty string.
     expect(lastCall().maxOutputTokens).toBe(2_000);
   });

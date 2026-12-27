@@ -406,8 +406,8 @@ describe("autoReply — the email it was asked about", () => {
 
     const { maxOutputTokens, providerOptions } = lastCall();
     expect(maxOutputTokens).toBe(3_000);
-    // Not "minimal". gpt-5-nano accepts it and hands a polish's input back
-    // unedited, with no failing status code to notice.
+    // Not "minimal": gpt-6-luna does not accept it, and gpt-5-nano accepted it
+    // and handed a polish's input back unedited.
     expect(providerOptions?.openai?.reasoningEffort).toBe("low");
   });
 
@@ -797,6 +797,7 @@ describe("autoReply — declining and failing", () => {
         totalTokens: 4_000,
         reasoningTokens: 0,
         cachedInputTokens: 0,
+        cacheWriteInputTokens: 0,
       },
     });
   });

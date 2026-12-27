@@ -54,7 +54,7 @@ are `General`, `Technical`, `Refund`, `Other`.
 | Backend  | Express 5 + TypeScript, server-sent events for live updates                |
 | Database | Postgres + Prisma 7                                                        |
 | Auth     | Better Auth — database sessions, opaque cookie                             |
-| AI       | OpenAI `gpt-5-nano` via the Vercel AI SDK                                  |
+| AI       | OpenAI `gpt-6-luna` via the Vercel AI SDK                                  |
 | Jobs     | pg-boss, in its own `pgboss` schema in the same Postgres                   |
 | Email    | Postmark inbound webhook + outbound (both optional)                        |
 | Errors   | Sentry (optional)                                                          |

@@ -21,7 +21,7 @@ const { openaiModel } = await import("../ai/provider");
 
 function ask(feature: "polish" | "classify", prompt = "hello") {
   return generateText({
-    model: openaiModel(feature, "gpt-5-nano"),
+    model: openaiModel(feature, "gpt-6-luna"),
     system: `the ${feature} prompt`,
     prompt,
     maxRetries: 1,
@@ -50,7 +50,7 @@ describe("an answer", () => {
     scriptModel("classify", { text: '{"category":"Billing"}' });
 
     const { output } = await generateText({
-      model: openaiModel("classify", "gpt-5-nano"),
+      model: openaiModel("classify", "gpt-6-luna"),
       prompt: "my invoice",
       output: Output.object({ schema: z.object({ category: z.string() }) }),
     });
@@ -80,7 +80,7 @@ describe("a call", () => {
     expect(modelCalls()).toEqual([
       expect.objectContaining({
         feature: "polish",
-        modelId: "gpt-5-nano",
+        modelId: "gpt-6-luna",
         system: "the polish prompt",
         prompt: "the draft",
         providerOptions: { openai: { reasoningEffort: "low" } },
@@ -91,7 +91,7 @@ describe("a call", () => {
   test("with nothing scripted fails, naming the feature and the model id", async () => {
     const failed = await ask("classify").catch((err: unknown) => err);
 
-    expect(String(failed)).toContain('"classify" (gpt-5-nano)');
+    expect(String(failed)).toContain('"classify" (gpt-6-luna)');
     // The preload's `afterEach` fails a test that leaves one of these behind,
     // which is the loud half for a feature that swallows the throw. Cleared
     // here because this test made it on purpose.

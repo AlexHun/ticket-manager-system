@@ -90,7 +90,7 @@ const SPECIFIER = String.raw`(?:\bfrom|\bimport|\brequire)\s*\(?\s*${QUOTE}`;
  *  registry is what a deep import of `@ticket/shared` gets past. */
 const SPECIFIER_OR_MOCK = String.raw`(?:\bfrom|\bimport|\brequire|\bmock\.module|\bvi\.mock)\s*\(?\s*${QUOTE}`;
 /** A field of the SDK's usage object or of `AiUsage`, as a whole word. */
-const USAGE_FIELD = String.raw`(?:inputTokens|outputTokens|totalTokens|reasoningTokens|cachedInputTokens|inputTokenDetails|outputTokenDetails|cacheReadTokens)\b`;
+const USAGE_FIELD = String.raw`(?:inputTokens|outputTokens|totalTokens|reasoningTokens|cachedInputTokens|cacheWriteInputTokens|inputTokenDetails|outputTokenDetails|cacheReadTokens|cacheWriteTokens)\b`;
 
 /** The source rules. Each rule's `roots`, `applies` and `allowed` name paths
  *  from the repository root. */
